@@ -1,0 +1,12 @@
+/target
+/plugin/build
+
+# Local config, including a button mapping specific to one person's wheel.
+ets-to-moza.toml
+led-map.txt
+
+# The zip is generated from dist/windows/ when you want to send it out.
+*.zip
+
+# Note: dist/windows/ IS tracked on purpose, so the Windows build can be handed
+# to testers without them needing a toolchain.

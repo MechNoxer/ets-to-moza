@@ -1,0 +1,26 @@
+[package]
+name = "ets-to-moza"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Flashes a MOZA wheel's indicator button LEDs in step with the blinkers in ETS2/ATS"
+
+[dependencies]
+# Speaks to the MOZA base's CDC interface: /dev/ttyACM* on Linux, COM on
+# Windows. Also enumerates ports with USB ids so the base can be found without
+# hardcoding a path.
+serialport = "4"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# "termination" also catches SIGTERM/SIGHUP, not just Ctrl-C. A background app
+# is as likely to be stopped by `kill` or a service manager as from a terminal,
+# and either way the LEDs must be put back.
+ctrlc = { version = "3", features = ["termination"] }
+
+[profile.release]
+# A small always-running background app; size is worth more than the last few
+# percent of speed it will never need.
+opt-level = "s"
+lto = true
+strip = true

@@ -1,0 +1,158 @@
+ets-to-moza — flash your MOZA wheel's blinker button LEDs with the game
+======================================================================
+
+Flick the indicator stalk in Euro Truck Simulator 2 or American Truck
+Simulator, and the LED on the blinker button flashes along with it.
+
+This package contains two files, and you need BOTH:
+
+  ets_to_moza_telemetry.dll   goes inside the game   (reports the blinkers)
+  ets-to-moza.exe             runs next to the game  (drives the LEDs)
+
+The .exe on its own does nothing, and the .dll on its own does nothing.
+
+
+REQUIREMENTS
+------------
+
+  - A MOZA wheel base, plugged in and powered on.
+  - A wheel with lit buttons. The TSW truck wheel has 14 addressable button
+    LEDs. Other wheels have fewer, or none -- step 3 tells you which.
+  - Euro Truck Simulator 2 or American Truck Simulator.
+
+
+STEP 1 — INSTALL THE PLUGIN
+---------------------------
+
+Easy way: right-click install.bat and "Run as administrator" only if your
+game is on a protected drive; otherwise a normal double-click is fine.
+It looks for your game and copies the .dll into place.
+
+Manual way: copy ets_to_moza_telemetry.dll into this folder inside your
+game installation, creating "plugins" if it isn't there:
+
+  <game folder>\bin\win_x64\plugins\
+
+A typical path:
+
+  C:\Program Files (x86)\Steam\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\
+
+To find the game folder: in Steam, right-click the game ->
+Manage -> Browse local files.
+
+
+STEP 2 — CHECK THE PLUGIN LOADED
+--------------------------------
+
+Start the game, then quit. Open this file:
+
+  Documents\Euro Truck Simulator 2\game.log.txt
+
+Search it for "ets-to-moza". You want to see:
+
+  ets-to-moza: indicator telemetry active
+
+If that line isn't there, the .dll is in the wrong folder. Make sure it is
+under bin\win_x64\plugins (NOT bin\win_x64 itself, and not the game root).
+
+
+STEP 3 — FIND YOUR BLINKER BUTTON LEDS
+--------------------------------------
+
+Every wheel numbers its LEDs differently and nothing reports which is which,
+so this has to be done once, by eye.
+
+Open a Command Prompt in this folder (type "cmd" in the address bar of the
+folder window and press Enter), then run:
+
+  ets-to-moza.exe ports
+
+You should see your base listed, something like:
+
+  COM4  346e:0004  MOZA R5 Pro Base  <- MOZA
+
+Then:
+
+  ets-to-moza.exe identify
+
+This lights ONE LED at a time and waits. Watch your wheel, type the name of
+whichever button lit up, and press Enter. It puts each LED back before moving
+on, so nothing is left changed. Press q to stop early -- your answers are
+saved and merged next time, so you can do it in batches.
+
+Write down the numbers for your LEFT and RIGHT blinker buttons.
+
+  (On the MOZA TSW truck wheel they are 7 and 8.)
+
+
+STEP 4 — SAVE YOUR SETTINGS
+---------------------------
+
+  ets-to-moza.exe init
+
+That prints where it wrote the config file -- normally:
+
+  %APPDATA%\ets-to-moza\ets-to-moza.toml
+
+Open it in Notepad and set the two numbers from step 3:
+
+  left_button = 7
+  right_button = 8
+
+While you're there, "rest" is the colour your buttons return to when nothing
+is blinking. Set it to whatever your buttons normally are. To check:
+
+  ets-to-moza.exe read
+
+
+STEP 5 — TEST IT
+----------------
+
+Without the game:
+
+  ets-to-moza.exe flash
+
+Your two blinker LEDs should pulse amber six times, then go back to normal.
+If that works, the hardware side is done.
+
+Then, with the game running:
+
+  ets-to-moza.exe run
+
+Leave that window open while you play, and use your indicators.
+
+
+IMPORTANT
+---------
+
+ets-to-moza.exe run must be RUNNING while you play. The plugin inside the
+game only reports the blinkers; the .exe is what actually drives the LEDs.
+Closing the window stops it (and puts your LEDs back).
+
+Close MOZA Pit House and Boxflat before running it. Both of those also write
+LED settings, and they will fight over them.
+
+
+IF SOMETHING DOESN'T WORK
+-------------------------
+
+Check the two halves separately -- don't debug both at once.
+
+  ets-to-moza.exe listen     <- is the GAME reporting?
+
+Start the game, turn the key, and work the indicators. You should see:
+
+  left [*]  right      electrics on      <- lamp lit
+  left  .   right      electrics on      <- stalk on, dark half of the flash
+
+  If nothing appears, the plugin isn't loaded -> go back to step 2.
+  If it says "key out", turn the ignition on in the truck.
+
+  ets-to-moza.exe read       <- is the WHEEL responding?
+
+  If this errors, the base isn't being found -> check it's powered on, and
+  run "ets-to-moza.exe ports" to see what's detected.
+
+Note: the Windows build has had less testing than the Linux one. If you hit
+something odd, the output of "ports", "read" and "listen" is what's useful to
+report.
